@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
-import { verify } from '../src/lib/verify.ts'
+import { verify } from '../src/lib/verify/index.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const tool = (name: string) => path.join(ROOT, 'node_modules/.bin', name)

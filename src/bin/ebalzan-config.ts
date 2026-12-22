@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import path from 'node:path'
-import { verify } from '../lib/verify.ts'
+import { verify } from '../lib/verify/index.ts'
 
 const USAGE = `Usage:
   ebalzan-config verify [dir]   check a repo extends this package (default: .)
