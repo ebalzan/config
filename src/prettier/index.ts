@@ -1,8 +1,9 @@
+import type { Config } from 'prettier'
+
 // The one Prettier config. A repo with no overrides points at it from
 // package.json ("prettier": "@ebalzan/config/prettier"); one with overrides
 // spreads it in prettier.config.mjs.
-/** @type {import('prettier').Config} */
-export default {
+const config: Config = {
   printWidth: 100,
   tabWidth: 2,
   singleQuote: true,
@@ -12,3 +13,5 @@ export default {
   bracketSpacing: true,
   arrowParens: 'avoid',
 }
+
+export default config

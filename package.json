@@ -12,41 +12,44 @@
     "node": ">=24"
   },
   "files": [
-    "bin",
-    "eslint",
-    "lib",
-    "prettier",
+    "dist",
     "tsconfig"
   ],
   "exports": {
-    "./prettier": "./prettier/index.js",
+    "./prettier": {
+      "types": "./dist/prettier/index.d.ts",
+      "default": "./dist/prettier/index.js"
+    },
     "./eslint/base": {
-      "types": "./eslint/base.d.ts",
-      "default": "./eslint/base.js"
+      "types": "./dist/eslint/base.d.ts",
+      "default": "./dist/eslint/base.js"
     },
     "./eslint/node": {
-      "types": "./eslint/node.d.ts",
-      "default": "./eslint/node.js"
+      "types": "./dist/eslint/node.d.ts",
+      "default": "./dist/eslint/node.js"
     },
     "./eslint/markdown": {
-      "types": "./eslint/markdown.d.ts",
-      "default": "./eslint/markdown.js"
+      "types": "./dist/eslint/markdown.d.ts",
+      "default": "./dist/eslint/markdown.js"
     },
     "./tsconfig/base.json": "./tsconfig/base.json",
     "./tsconfig/node.json": "./tsconfig/node.json",
     "./package.json": "./package.json"
   },
   "bin": {
-    "ebalzan-config": "bin/ebalzan-config.js"
+    "ebalzan-config": "dist/bin/ebalzan-config.js"
   },
   "scripts": {
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
     "lint": "eslint --max-warnings 0 .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc",
     "test": "node --test",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm test",
-    "prepublishOnly": "npm run check"
+    "validate": "npm run build && npm run lint && npm run format:check && npm run typecheck && npm test",
+    "prepublishOnly": "npm run validate"
   },
   "prettier": "@ebalzan/config/prettier",
   "dependencies": {

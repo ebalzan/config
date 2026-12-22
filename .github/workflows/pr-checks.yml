@@ -101,6 +101,6 @@ jobs:
           node-cache: npm
 
       - run: npm ci --no-audit --no-fund
-      - run: npm run check
+      - run: npm run validate
       # What a repo would install: catches a file missing from "files".
       - run: npm pack --dry-run

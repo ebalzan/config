@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import path from 'node:path'
-import { verify } from '../lib/verify.js'
+import { verify } from '../lib/verify.ts'
 
 const USAGE = `Usage:
   ebalzan-config verify [dir]   check a repo extends this package (default: .)
@@ -18,7 +18,7 @@ const commands = {
 }
 
 const [command, ...args] = process.argv.slice(2)
-const run = commands[/** @type {keyof typeof commands} */ (command)]
+const run = commands[command as keyof typeof commands]
 if (run) {
   process.exitCode = await run(...args)
 } else {
