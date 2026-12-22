@@ -108,7 +108,7 @@ no `tsconfig*.json` skips the TypeScript check. Run it in each repo's PR checks.
 The sources are TypeScript in `src/`; `tsc` compiles them to `dist/`, which is
 what gets published. `npm install` builds it through the `prepare` script. This
 repo lints and formats itself with its own `dist/`, so run `npm run build` after
-changing a rule. `npm run check` builds first, then runs everything.
+changing a rule. `npm run validate` builds first, then runs everything.
 
 ## Releasing
 
