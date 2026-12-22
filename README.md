@@ -20,7 +20,7 @@ repo does not list them.
 | `@ebalzan/config/eslint/node`        | `base` + Node.js globals                                         |
 | `@ebalzan/config/eslint/markdown`    | opt-in: recommended Markdown rules under GFM                     |
 | `@ebalzan/config/tsconfig/base.json` | strict compiler options, no target or module                     |
-| `@ebalzan/config/tsconfig/node.json` | `base.json` + ES2022 / NodeNext / `@types/node`                  |
+| `@ebalzan/config/tsconfig/node.json` | `base.json` + ES2024 / NodeNext / `@types/node`                  |
 | `ebalzan-config verify` (bin)        | checks a repo extends all of the above instead of copying it     |
 
 ## Prettier
@@ -65,6 +65,13 @@ export default [
   "compilerOptions": { "outDir": "dist", "rootDir": "src", "paths": { "@/*": ["./src/*"] } },
   "include": ["src/**/*.ts"]
 }
+```
+
+`tsconfig/node.json` loads the Node.js globals from `@types/node`, so the repo
+needs it installed:
+
+```sh
+npm install --save-dev --save-exact @types/node
 ```
 
 Keep `outDir`, `rootDir`, `paths`, `include` and `exclude` in the repo:
