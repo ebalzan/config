@@ -1,11 +1,13 @@
 import globals from 'globals'
-import base, { CODE_FILES } from './base.js'
+import base, { CODE_FILES } from './base.ts'
+import type { Linter } from 'eslint'
 
 export { CODE_FILES }
 
 // base + the Node.js globals, for services and scripts.
-/** @type {import('eslint').Linter.Config[]} */
-export default [
+const config: Linter.Config[] = [
   ...base,
   { name: 'ebalzan/node', files: CODE_FILES, languageOptions: { globals: globals.node } },
 ]
+
+export default config

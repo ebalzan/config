@@ -56,9 +56,10 @@ jobs:
           checkout-ref: ${{ inputs.tag }}
           node-registry-url: https://registry.npmjs.org
 
-      # The package is its source files (package.json "files"): no install and
-      # no build. --ignore-scripts skips `prepublishOnly` (npm run check, which
-      # needs the devDependencies); PR Checks already ran it on this commit.
+      # The package is its compiled output (dist/), which git does not hold, so
+      # build it here. --ignore-scripts keeps the dependencies' install scripts
+      # out of a job that can publish, and skips `prepublishOnly` (npm run
+      # check): PR Checks already ran it on this commit.
       - name: Publish
         env:
           TAG: ${{ inputs.tag }}
@@ -73,4 +74,6 @@ jobs:
             echo "::notice::$name@$version is already on npm: nothing to publish."
             exit 0
           fi
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
           npm publish --provenance --access public --ignore-scripts

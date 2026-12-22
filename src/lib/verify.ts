@@ -1,7 +1,11 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import type TypeScript from 'typescript'
 
-const PKG = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).name
+// Two levels up from both src/lib and dist/lib.
+const PKG: string = JSON.parse(
+  readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
+).name
 
 const CODE_EXTS = ['js', 'mjs', 'cjs', 'ts', 'mts', 'cts']
 // Formats that cannot import anything, so they can only hold a copy of the rules.
@@ -16,48 +20,37 @@ const LEGACY_ESLINT = [
 ]
 const ESLINT = CODE_EXTS.map(e => `eslint.config.${e}`)
 
-/** @typedef {{ area: string, ok: boolean, message: string }} Result */
-/**
- * @typedef {object} Manifest
- * @property {string} [prettier]
- * @property {Record<string, string>} [dependencies]
- * @property {Record<string, string>} [devDependencies]
- */
+export interface Result {
+  area: string
+  ok: boolean
+  message: string
+}
 
-/** @type {(area: string, message: string) => Result} */
-const pass = (area, message) => ({ area, ok: true, message })
-/** @type {(area: string, message: string) => Result} */
-const fail = (area, message) => ({ area, ok: false, message })
+interface Manifest {
+  prettier?: string
+  dependencies?: Record<string, string>
+  devDependencies?: Record<string, string>
+}
 
-/**
- * @param {string} dir
- * @param {string[]} names
- */
-function present(dir, names) {
+const pass = (area: string, message: string): Result => ({ area, ok: true, message })
+const fail = (area: string, message: string): Result => ({ area, ok: false, message })
+
+function present(dir: string, names: string[]) {
   return names.filter(name => existsSync(path.join(dir, name)))
 }
 
-/**
- * @param {string} dir
- * @param {string} name
- */
-function read(dir, name) {
+function read(dir: string, name: string) {
   return readFileSync(path.join(dir, name), 'utf8')
 }
 
-/** @param {Manifest} pkg */
-function checkDependency(pkg) {
+function checkDependency(pkg: Manifest) {
   const declared = { ...pkg.dependencies, ...pkg.devDependencies }[PKG]
   return declared
     ? pass('dependency', `${PKG}@${declared}`)
     : fail('dependency', `add ${PKG} to devDependencies`)
 }
 
-/**
- * @param {string} dir
- * @param {Manifest} pkg
- */
-function checkPrettier(dir, pkg) {
+function checkPrettier(dir: string, pkg: Manifest) {
   const statics = present(dir, STATIC_PRETTIER)
   if (statics.length) {
     return fail('prettier', `${statics.join(', ')} cannot extend ${PKG}; delete it`)
@@ -80,8 +73,7 @@ function checkPrettier(dir, pkg) {
     : fail('prettier', `${file} does not import ${shared}`)
 }
 
-/** @param {string} dir */
-function checkEslint(dir) {
+function checkEslint(dir: string) {
   const legacy = present(dir, LEGACY_ESLINT)
   if (legacy.length)
     return fail('eslint', `${legacy.join(', ')} is legacy config; use eslint.config.*`)
@@ -96,18 +88,12 @@ function checkEslint(dir) {
 
 // Whether a tsconfig reaches a shared one through its `extends`, following
 // local files (tsconfig.build.json → tsconfig.json → the package).
-/**
- * @param {string} file
- * @param {typeof import('typescript')} ts
- * @returns {boolean}
- */
-function extendsShared(file, ts, seen = new Set()) {
+function extendsShared(file: string, ts: typeof TypeScript, seen = new Set<string>()): boolean {
   if (seen.has(file) || !existsSync(file)) return false
   seen.add(file)
   const { config, error } = ts.readConfigFile(file, ts.sys.readFile)
   if (error) return false
-  /** @type {string[]} */
-  const parents = [config.extends ?? []].flat()
+  const parents: string[] = [config.extends ?? []].flat()
   return parents.some(parent => {
     if (parent.startsWith(`${PKG}/tsconfig/`)) return true
     if (!parent.startsWith('.')) return false
@@ -116,8 +102,7 @@ function extendsShared(file, ts, seen = new Set()) {
   })
 }
 
-/** @param {string} dir */
-async function checkTypescript(dir) {
+async function checkTypescript(dir: string) {
   const files = readdirSync(dir).filter(name => /^tsconfig(\..+)?\.json$/.test(name))
   if (!files.length) return [pass('typescript', 'no tsconfig*.json; skipped')]
   const { default: ts } = await import('typescript')
@@ -131,16 +116,10 @@ async function checkTypescript(dir) {
   )
 }
 
-/** @param {string} dir */
-/**
- * @param {string} dir
- * @returns {Promise<Result[]>}
- */
-export async function verify(dir) {
+export async function verify(dir: string): Promise<Result[]> {
   const manifest = path.join(dir, 'package.json')
   if (!existsSync(manifest)) return [fail('dependency', `no package.json in ${dir}`)]
-  /** @type {Manifest} */
-  const pkg = JSON.parse(readFileSync(manifest, 'utf8'))
+  const pkg: Manifest = JSON.parse(readFileSync(manifest, 'utf8'))
   return [
     checkDependency(pkg),
     checkPrettier(dir, pkg),

@@ -6,19 +6,14 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
-import { verify } from '../lib/verify.js'
+import { verify } from '../src/lib/verify.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
-const tool = (/** @type {string} */ name) => path.join(ROOT, 'node_modules/.bin', name)
+const tool = (name: string) => path.join(ROOT, 'node_modules/.bin', name)
 
-/** @type {string} */
-let dir
+let dir: string
 
-/**
- * @param {string} name
- * @param {string | object} content
- */
-function write(name, content) {
+function write(name: string, content: string | object) {
   mkdirSync(path.dirname(path.join(dir, name)), { recursive: true })
   writeFileSync(
     path.join(dir, name),
@@ -26,11 +21,7 @@ function write(name, content) {
   )
 }
 
-/**
- * @param {string} bin
- * @param {string[]} args
- */
-function run(bin, ...args) {
+function run(bin: string, ...args: string[]) {
   return spawnSync(tool(bin), args, { cwd: dir, encoding: 'utf8' })
 }
 
@@ -98,4 +89,11 @@ test('verify fails a repo that copies instead of extending', async () => {
     rmSync(path.join(dir, '.prettierrc.json'))
     write('tsconfig.json', { extends: '@ebalzan/config/tsconfig/node.json' })
   }
+})
+
+// The tests above import the source; this one runs the compiled bin.
+test('the built ebalzan-config bin runs', () => {
+  const bin = path.join(ROOT, 'dist/bin/ebalzan-config.js')
+  const result = spawnSync(process.execPath, [bin, 'verify', dir], { encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stdout + result.stderr)
 })
